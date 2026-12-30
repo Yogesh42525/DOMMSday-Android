@@ -310,7 +310,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             streamingModelId = agent.modelId
             streamingText = ""
             streamingReasoning = ""
-            val ans = streamModel(base, key, agent.modelId, buildGroupContext(chat, agent, act))
+            val ans = kotlinx.coroutines.runBlocking { streamModel(base, key, agent.modelId, buildGroupContext(chat, agent, act)) }
             if (ans.isNotBlank()) {
                 chat.messages.add(ChatMessage(role = "assistant", content = ans, speaker = agent.name, modelId = agent.modelId, reasoning = streamingReasoning))
                 updateChatTitle(chat)
