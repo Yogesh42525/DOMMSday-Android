@@ -74,7 +74,10 @@ object ApiClient {
                     }
                     val ct = resp.header("Content-Type") ?: ""
                     val source = resp.body?.source()
-                    if (source == null) { onError("Empty response body"); return@use }
+                    if (source == null) {
+                        onError("Empty response body")
+                        return@use
+                    }
 
                     if (ct.contains("application/json") && !ct.contains("event-stream")) {
                         val full = source.readUtf8()
@@ -99,7 +102,10 @@ object ApiClient {
                         val line = source.readUtf8Line() ?: break
                         if (!line.startsWith("data:")) continue
                         val payload = line.removePrefix("data:").trim()
-                        if (payload == "[DONE]") { finished = true; break }
+                        if (payload == "[DONE]") {
+                            finished = true
+                            break
+                        }
                         try {
                             val jo = JSONObject(payload)
                             val choice = jo.optJSONArray("choices")?.optJSONObject(0) ?: continue
@@ -107,15 +113,21 @@ object ApiClient {
                             val r = delta?.optString("reasoning_content")?.ifBlank { delta.optString("reasoning") } ?: ""
                             val c = delta?.optString("content") ?: ""
                             if (r.isNotEmpty()) onReasoning(r)
-                            if (c.isNotEmpty()) { sb.append(c); onDelta(c) }
+                            if (c.isNotEmpty()) {
+                                sb.append(c)
+                                onDelta(c)
+                            }
                         } catch (_: Exception) {}
                     }
                     onDone(sb.toString())
                 }
             } catch (e: Exception) {
-                if (e.message?.contains("Canceled") != true) onError(e.message ?: "Network error")
+                if (e.message?.contains("Canceled") != true) {
+                    onError(e.message ?: "Network error")
+                }
             }
         }.start()
+
         return call
     }
 

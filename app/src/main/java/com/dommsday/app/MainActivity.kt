@@ -49,6 +49,7 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DommsdayApp(vm: ChatViewModel) {
+    val version = vm.dataVersion
     val data = vm.data
     var showSheet by remember { mutableStateOf(false) }
     var sheetTab by remember { mutableStateOf("models") }
@@ -64,7 +65,7 @@ fun DommsdayApp(vm: ChatViewModel) {
     val chat = vm.currentChat()
     val messages = chat?.messages ?: emptyList()
 
-    LaunchedEffect(messages.size, vm.streamingText) {
+    LaunchedEffect(messages.size, vm.streamingText, version) {
         if (messages.isNotEmpty()) listState.animateScrollToItem((messages.size - 1).coerceAtLeast(0))
     }
 
@@ -249,9 +250,11 @@ fun MarkdownText(text: String, color: Color = Color(0xFFF1F3F5)) {
             .build()
     }
     AndroidView(
+        modifier = Modifier.fillMaxWidth(),
         factory = { TextView(it) },
         update = { tv ->
             tv.setTextColor(color.toArgb())
+            tv.setBackgroundColor(0x00000000)
             markwon.setMarkdown(tv, text)
         }
     )

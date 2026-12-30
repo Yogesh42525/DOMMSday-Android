@@ -21,7 +21,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private val ctx: Context = app.applicationContext
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    var data by mutableStateOf(Store.loadAll(ctx))
+    var data: AppData = Store.loadAll(ctx)
+    var dataVersion by mutableStateOf(0)
     var curChatId by mutableStateOf<String?>(null)
     var liveGenerating by mutableStateOf(false)
     var streamingText by mutableStateOf("")
@@ -37,7 +38,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun save() {
         Store.saveAll(ctx, data)
-        data = Store.loadAll(ctx)
+        dataVersion++
     }
 
     fun currentChat(): ChatSession? {

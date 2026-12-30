@@ -217,6 +217,10 @@ object Store {
                     dryRun = o.optBoolean("dryRun", false),
                     pathJail = o.optBoolean("pathJail", true)
                 )
+                val auditArr = o.optJSONArray("audit")
+                if (auditArr != null) {
+                    for (i in 0 until auditArr.length()) data.doom.audit.add(auditArr.optString(i))
+                }
             } catch (_: Exception) {}
         }
 
@@ -319,6 +323,7 @@ object Store {
             put("canGit", data.doom.canGit); put("approval", data.doom.approval)
             put("maxActions", data.doom.maxActions); put("maxLoop", data.doom.maxLoop)
             put("dryRun", data.doom.dryRun); put("pathJail", data.doom.pathJail)
+            put("audit", JSONArray(data.doom.audit))
         }.toString())
 
         val carr = JSONArray()
